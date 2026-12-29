@@ -1,0 +1,181 @@
+/* ---------- PERILLAS: lo que más vas a tocar está acá ---------- */
+:root {
+  --fondo: black;
+  --texto: white;
+  --link: #4169e1;          /* el azul que ponía Twine */
+  --link-encima: #d1b7f7;   /* color al pasar el mouse */
+  /* La letra acompaña a la ventana: 2.5% de su alto (o 1.7% del ancho),
+     nunca menos de 15px ni más de 24px. */
+  --letra: clamp(15px, min(2.5vh, 1.7vw), 24px);
+  --renglon: 1.45;
+  --alto-imagen: 72vh;      /* la imagen ocupa el 72% del alto de la ventana */
+  --ancho-imagen: 50vw;     /* pero nunca más de la mitad del ancho */
+  --separacion: 48px;       /* aire entre el texto y la imagen */
+  --costados: 90px;         /* margen a los lados: ahí entra la flecha de volver */
+
+  --barra-ancho: 240px;
+  --barra-alto: 4px;
+  --atras-opacidad: 0.35;   /* flecha de volver: 0 = invisible, 1 = plena */
+
+  --flecha: 28px;           /* tamaño de la flecha de Enter */
+}
+
+@font-face {
+  font-family: "Ticketing";
+  src: url("fonts/ticketing.otf") format("opentype");
+}
+
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  font: var(--letra)/var(--renglon) "Ticketing", monospace;
+}
+
+/* ---------- PANTALLA DE CARGA ---------- */
+#carga {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+#barra {
+  grid-area: 1 / 1;
+  position: relative;
+  width: var(--barra-ancho);
+  height: var(--barra-alto);
+}
+#progreso {
+  width: 0;                 /* juego.js la lleva de 0% a 100% */
+  height: 100%;
+  background: white;
+  transition: width 0.3s linear;
+}
+#enter {                    /* a la derecha de la barra, a su misma altura */
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 14px;            /* zona de clic más grande que el dibujo */
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+#enter svg,
+#reiniciar svg {
+  display: block;
+  width: var(--flecha);
+  height: var(--flecha);
+  fill: none;
+  stroke: white;
+  stroke-width: 2;
+}
+#aviso {
+  grid-area: 1 / 1;
+  margin: 90px 0 0;
+}
+
+/* ---------- PASAJES ---------- */
+/* Texto a la izquierda, imagen a la derecha, todo a la vista y sin scroll. */
+#pasaje {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--separacion);
+  min-height: 100vh;
+  padding: 16px var(--costados);
+}
+#pasaje .texto { flex: 0 1 620px; }
+
+#pasaje img,
+#pasaje video,
+#pesadilla {
+  flex: none;
+  display: block;
+  /* el tamaño más grande que entre sin pasarse ni de alto ni de ancho */
+  width: min(var(--ancho-imagen), var(--alto-imagen) * 745 / 540);
+  aspect-ratio: 745 / 540;
+  object-fit: cover;
+}
+#pesadilla {                /* la pesadilla va sola, en el centro */
+  position: fixed;
+  inset: 0;
+  margin: auto;
+}
+
+/* Ventana angosta (celular): no entran las dos columnas, va una abajo de la otra. */
+@media (max-width: 800px) {
+  #pasaje { flex-direction: column-reverse; padding: 60px 20px 20px; gap: 20px; justify-content: flex-end; }
+  #pasaje .texto { flex: none; width: 100%; }
+  #pasaje img, #pasaje video { width: 100%; }
+  #pesadilla { width: 100%; }
+}
+.texto { white-space: pre-line; }   /* respeta los saltos de línea de pasajes.js */
+
+#pasaje textarea {          /* donde escribe el jugador */
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 2px 6px;
+  border: 2px solid var(--texto);
+  outline: none;
+  resize: none;
+  background: none;
+  color: var(--texto);
+  font: inherit;
+}
+
+#pasaje button {            /* los links del juego */
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  font-weight: bold;
+  text-align: left;
+  cursor: pointer;
+}
+#pasaje button:hover { color: var(--link-encima); }
+
+/* Flecha de volver atrás, fija arriba a la izquierda */
+#atras {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  z-index: 1;
+  padding: 8px 12px;
+  border: 0;
+  background: none;
+  color: var(--texto);
+  font: inherit;
+  letter-spacing: -0.12em;    /* junta los dos signos para que sean una flecha */
+  opacity: var(--atras-opacidad);
+  cursor: pointer;
+}
+#atras:hover { opacity: 1; }
+
+/* Links solos en el centro exacto de la pantalla */
+#pasaje.centrado {
+  padding: 0;
+}
+#pasaje.centrado .texto { flex: none; }
+
+/* Final: lo que escribió el jugador y, debajo, la opción de reiniciar */
+#pasaje.fin { flex-direction: column; }
+#pasaje.fin .texto { flex: none; width: auto; max-width: 620px; }
+#pasaje #reiniciar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px;
+  color: var(--texto);
+  font-weight: normal;
+}
+
+.oculto { visibility: hidden; }
+.aparece { animation: aparecer 0.8s; }
+@keyframes aparecer { from { opacity: 0; } }

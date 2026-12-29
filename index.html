@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>El sol a la noche</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+  <!-- PANTALLA DE CARGA: negro + barrita blanca + flecha de Enter -->
+  <div id="carga">
+    <div id="barra">
+      <div id="progreso"></div>
+      <!-- La flecha aparece cuando la barra se llena. Es un dibujo hecho con líneas (SVG). -->
+      <button id="enter" aria-label="Empezar" hidden>
+        <svg viewBox="0 0 24 24"><path d="M20 5 V14 H5 M10 9 L5 14 L10 19"/></svg>
+      </button>
+    </div>
+    <p id="aviso" hidden></p>   <!-- solo se usa si algo no carga -->
+  </div>
+
+  <!-- EL JUEGO: el video de la pesadilla, y debajo el pasaje de turno -->
+  <main id="juego" hidden>
+    <!-- Volver al pasaje anterior: flecha armada con los signos < y – de Ticketing -->
+    <button id="atras" aria-label="Volver al pasaje anterior" hidden>&lt;–</button>
+
+    <!-- Este video tiene la imagen de la pesadilla Y la música, juntas.
+         Al pasar de pasaje se esconde, pero la música sigue.
+         El archivo se lo asigna juego.js: ver pasajes.js -->
+    <video id="pesadilla" preload="auto" loop playsinline></video>
+    <div id="pasaje"></div>
+  </main>
+
+  <script src="pasajes.js"></script>
+  <script src="juego.js"></script>
+</body>
+</html>
